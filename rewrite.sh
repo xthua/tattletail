@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-FASTA_IN=/pub63/tom22/jo-data/assembly/results/01-ASSEMBLIES/AZ1A_contigs.fa
+FASTA_IN=/pub63/tom22/jo-data/assembly/results/01-ASSEMBLIES/AZ10A_contigs.fa
 BLAST_DB=/pub63/tom22/pipelines/tattletail/database_tailocin/database_tailocin
 OUTDIR=out
 THREADS=16

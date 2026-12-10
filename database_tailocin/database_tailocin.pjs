@@ -1,0 +1,22 @@
+{
+  "version": "1.2",
+  "dbname": "database_tailocin",
+  "dbtype": "Protein",
+  "db-version": 5,
+  "description": "database_tailocin.fasta",
+  "number-of-letters": 10422,
+  "number-of-sequences": 34,
+  "last-updated": "2026-12-10T10:24:00",
+  "number-of-volumes": 1,
+  "bytes-total": 52355,
+  "bytes-to-cache": 10849,
+  "files": [
+    "database_tailocin.pdb",
+    "database_tailocin.phr",
+    "database_tailocin.pin",
+    "database_tailocin.pot",
+    "database_tailocin.psq",
+    "database_tailocin.ptf",
+    "database_tailocin.pto"
+  ]
+}
