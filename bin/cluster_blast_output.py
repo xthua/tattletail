@@ -82,7 +82,7 @@ def parse_prodigal_coords(faa_file):
     return pd.DataFrame(rows)
 
 
-def cluster_by_window(hits_df, window_bp=15000, min_cluster_span=400):
+def cluster_by_window(hits_df, window_bp=15000, min_cluster_span=15000):
     df = hits_df.sort_values(["contig", "start"]).reset_index(drop=True)
 
     prev_end = (
@@ -100,7 +100,7 @@ def cluster_by_window(hits_df, window_bp=15000, min_cluster_span=400):
     return df
 
 
-def evaluate_clusters(df, flanks=FLANKS, blockers=BLOCKERS, regulators=REGULATORS, toxins=TOXINS, min_cluster_span=400):
+def evaluate_clusters(df, flanks=FLANKS, blockers=BLOCKERS, regulators=REGULATORS, toxins=TOXINS, min_cluster_span=13400):
     set_flank = set(x.lower() for x in flanks)
     set_block = set(x.lower() for x in blockers)
     set_reg = set(x.lower() for x in regulators)
@@ -131,16 +131,14 @@ def evaluate_clusters(df, flanks=FLANKS, blockers=BLOCKERS, regulators=REGULATOR
         step5_ok = core_span >= min_cluster_span
 
         rows.append({
-            "cluster": cluster_id,
             "contig": g["contig"].iat[0],
             "start": g["start"].min(),
             "end": g["end"].max(),
-            "funcs": funcs,
-            "step1_ok": step1_ok, "step1_reason": None if step1_ok else "Missing flanking pair (trpE & trpG)",
-            "step2_ok": step2_ok, "step2_reason": None if step2_ok else "Blocker(s) present (capsid/terminase/integrase)",
-            "step3_ok": step3_ok, "step3_reason": None if step3_ok else "Missing regulators (prtN & prtR)",
-            "step4_ok": step4_ok, "step4_reason": None if step4_ok else "Missing lysis genes (holin & endolysin)",
-            "step5_ok": step5_ok, "step5_reason": None if step5_ok else f"Trimmed core span below minimum ({core_span} < {min_cluster_span} bp)",
+            "step1_ok": step1_ok, "step1_reason": "n/a" if step1_ok else "Missing flanking pair (trpE & trpG)",
+            "step2_ok": step2_ok, "step2_reason": "n/a" if step2_ok else "Blocker(s) present (capsid/terminase/integrase)",
+            "step3_ok": step3_ok, "step3_reason": "n/a" if step3_ok else "Missing regulators (prtN & prtR)",
+            "step4_ok": step4_ok, "step4_reason": "n/a" if step4_ok else "Missing lysis genes (holin & endolysin)",
+            "step5_ok": step5_ok, "step5_reason": "n/a" if step5_ok else f"Trimmed core span below minimum ({core_span} < {min_cluster_span} bp)",
             "is_candidate": step1_ok and step2_ok and step3_ok and step4_ok,
         })
     return pd.DataFrame(rows)
@@ -154,12 +152,10 @@ def main():
     coords_df = parse_prodigal_coords(PRODIGAL_FAA)
     df = hits_df.merge(coords_df, on="qseqid", how="left")
     df = cluster_by_window(df)
-
-    print(df)
-
     clusters_eval = evaluate_clusters(df)
-    print(clusters_eval)
 
+    df.to_csv(OUTDIR / "clusters.tsv", sep="\t", index=None)
+    clusters_eval.to_csv(OUTDIR / "cluster_evalutation.tsv", sep="\t", index=None)
 
 
 if __name__ == "__main__":
