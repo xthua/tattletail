@@ -1,6 +1,8 @@
-# TattleTail: Pyocin Prediction Tool (v1.0)
+# TattleTail_lite: Pyocin Prediction Tool (v1.0)
 
 TattleTail is a command-line pipeline for identifying **canonical candidate pyocin-encoding regions** in *Pseudomonas aeruginosa* genome assemblies. It combines gene prediction, BLASTP searches, genomic coordinates, and rule-based filtering.
+
+TattleTail_lite produces the same results as TattleTail whilst running in substantially less time. It was modifed for use in the PhageMiner pipeline and is not guaranteed to work outside this environment.
 
 Version 1.0 evaluates:
 
@@ -40,10 +42,8 @@ Under the default cluster-level rule, one qualifying `capsid`-, `terminase`-, or
 
 - Python 3.10.20
 - Biopython 1.87
-- termcolor 3.3.0
 - Prodigal 2.6.3
 - NCBI BLAST+ 2.17.0 
-- Bakta 1.12.0 and a compatible Bakta database (light v6.0 - 2025-02-24)
 
 Other compatible versions may also work but have not been tested systematically.
 

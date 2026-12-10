@@ -5,15 +5,24 @@ from pathlib import Path
 import pandas as pd
 from Bio import SeqIO
 
-DATABASE_FASTA = Path(sys.argv[1])
-BLAST_OUT = Path(sys.argv[2])
-PRODIGAL_FAA = Path(sys.argv[3])
-OUTDIR = Path(sys.argv[4])
+ID = sys.argv[1]
+DATABASE_FASTA = Path(sys.argv[2])
+BLAST_OUT = Path(sys.argv[3])
+PRODIGAL_FAA = Path(sys.argv[4])
+OUTDIR = Path(sys.argv[5])
 
 FLANKS = ("trpE", "trpG")
 REGULATORS = ("prtN", "prtR")
 TOXINS = ("holin", "endolysin")
 BLOCKERS = ("capsid", "terminase", "integrase")
+
+EVALUE_THR = 1e-10
+PIDENT_THR = 35.0
+LENGTH_THR = 50
+BITSCORE_THR = 50.0
+
+WINDOW_BP = 15000
+MIN_CLUSTER_SPAN = 15000
 
 
 def parse_functional_mapping(database_fasta):
@@ -39,7 +48,7 @@ def parse_functional_mapping(database_fasta):
     return id_to_function, id_to_label
 
 
-def parse_all_hits(blast_file, id_to_function, id_to_label, evalue_thr=1e-10, pident_thr=35.0, length_thr=50, bitscore_thr=50.0):
+def parse_all_hits(blast_file, id_to_function, id_to_label, evalue_thr=EVALUE_THR, pident_thr=PIDENT_THR, length_thr=LENGTH_THR, bitscore_thr=BITSCORE_THR):
     if not blast_file.exists():
         print("ERROR: Blast file does not exist, exiting...")
         sys.exit(1)
@@ -82,7 +91,7 @@ def parse_prodigal_coords(faa_file):
     return pd.DataFrame(rows)
 
 
-def cluster_by_window(hits_df, window_bp=15000, min_cluster_span=15000):
+def cluster_by_window(hits_df, window_bp=WINDOW_BP, min_cluster_span=MIN_CLUSTER_SPAN):
     df = hits_df.sort_values(["contig", "start"]).reset_index(drop=True)
 
     prev_end = (
@@ -100,7 +109,7 @@ def cluster_by_window(hits_df, window_bp=15000, min_cluster_span=15000):
     return df
 
 
-def evaluate_clusters(df, flanks=FLANKS, blockers=BLOCKERS, regulators=REGULATORS, toxins=TOXINS, min_cluster_span=13400):
+def evaluate_clusters(df, flanks=FLANKS, blockers=BLOCKERS, regulators=REGULATORS, toxins=TOXINS, min_cluster_span=MIN_CLUSTER_SPAN):
     set_flank = set(x.lower() for x in flanks)
     set_block = set(x.lower() for x in blockers)
     set_reg = set(x.lower() for x in regulators)
@@ -138,7 +147,7 @@ def evaluate_clusters(df, flanks=FLANKS, blockers=BLOCKERS, regulators=REGULATOR
             "step2_ok": step2_ok, "step2_reason": "n/a" if step2_ok else "Blocker(s) present (capsid/terminase/integrase)",
             "step3_ok": step3_ok, "step3_reason": "n/a" if step3_ok else "Missing regulators (prtN & prtR)",
             "step4_ok": step4_ok, "step4_reason": "n/a" if step4_ok else "Missing lysis genes (holin & endolysin)",
-            "step5_ok": step5_ok, "step5_reason": "n/a" if step5_ok else f"Trimmed core span below minimum ({core_span} < {min_cluster_span} bp)",
+            "step5_ok": step5_ok, "step5_reason": "n/a" if step5_ok else f"WARNING: Trimmed core span below minimum ({core_span} < {min_cluster_span} bp)",
             "is_candidate": step1_ok and step2_ok and step3_ok and step4_ok,
         })
     return pd.DataFrame(rows)
@@ -154,8 +163,8 @@ def main():
     df = cluster_by_window(df)
     clusters_eval = evaluate_clusters(df)
 
-    df.to_csv(OUTDIR / "clusters.tsv", sep="\t", index=None)
-    clusters_eval.to_csv(OUTDIR / "cluster_evalutation.tsv", sep="\t", index=None)
+    df.to_csv(OUTDIR / f"{ID}_clusters.tsv", sep="\t", index=None)
+    clusters_eval.to_csv(OUTDIR / f"{ID}_cluster_evalutation.tsv", sep="\t", index=None)
 
 
 if __name__ == "__main__":
