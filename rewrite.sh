@@ -22,10 +22,10 @@ blastp \
     -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore" \
     -num_threads $THREADS
 
-# Format blast report
+# # format blast report
 fields="qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore"
 echo $fields | tr ' ' '\t' > $OUTDIR/blast_out.tsv
 cat $OUTDIR/blast_out.tmp >> $OUTDIR/blast_out.tsv
 rm $OUTDIR/blast_out.tmp
 
-bin/cluster_blast_output.py database_tailocin.fasta $OUTDIR/blast_out.tsv $OUTDIR
+bin/cluster_blast_output.py database_tailocin.fasta $OUTDIR/blast_out.tsv $OUTDIR/my.proteins.faa $OUTDIR
